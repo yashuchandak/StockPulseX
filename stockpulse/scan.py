@@ -498,27 +498,35 @@ def run_scan(
             aggregate_status = (
                 "completed" if total_matches else ("no_matches" if total_new_items else "no_new_items")
             )
-            if union_articles:
-                caption, report = make_owner_report(union_articles, article_summaries, all_matches)
+            owner_user = next((user for user in active_users if user["user_id"] == owner_id), None)
+            owner_articles = owner_user["eligible"] if owner_user else []
+            owner_matches = owner_user["matches"] if owner_user else []
+            owner_article_ids = {item.item_id for item in owner_articles}
+            owner_summaries = {
+                article_id: summary for article_id, summary in article_summaries.items()
+                if article_id in owner_article_ids
+            }
+            if owner_articles:
+                _caption, report = make_owner_report(owner_articles, owner_summaries, owner_matches)
                 try:
                     api.send_message(
                         owner_id,
-                        make_owner_matches_message(union_articles, article_summaries, all_matches),
+                        make_owner_matches_message(owner_articles, owner_summaries, owner_matches),
                         parse_mode="HTML",
                     )
                 except Exception:
-                    logging.exception("Could not send the owner combined matches message")
+                    logging.exception("Could not send the owner's subscription matches message")
                 try:
                     api.send_document(owner_id, f"stockpulse-scan-{datetime.now(IST):%Y%m%d-%H%M}.txt", report, "Full scan report attached.")
                 except Exception:
-                    logging.exception("Could not send the owner scan report")
+                    logging.exception("Could not send the owner's scan report")
             return {
                 "started_at": started_at,
                 "completed_at": utc_now_iso(),
                 "status": aggregate_status,
                 "new_items": total_new_items,
                 "matches": total_matches,
-                "owner_report_articles": len(union_articles),
+                "owner_report_articles": len(owner_articles),
             }
         except Exception as exc:
             for user in users:

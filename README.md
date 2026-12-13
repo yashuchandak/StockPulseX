@@ -75,7 +75,7 @@ Approved users can use `/add`, `/remove`, `/follow`, `/unfollow`, `/topics`, `/l
 3. The program verifies that every match refers to an actual subscribed symbol or topic and that its evidence phrase appears in the RSS title or excerpt.
 4. Each user receives only matches for their own current subscriptions. Topic matches appear in the digest labeled `Topic: gold`; stock matches keep their symbol labels. No relevant match means no digest message.
 5. The scan records pending digests before Telegram delivery so a failed send can be retried on a later scan.
-6. The owner receives one combined matching-results message, followed by one `.txt` report attachment listing eligible RSS articles, one-sentence summaries, matched subscriptions, and source links. The owner does not receive a separate personal digest. The report has no “top stories” section.
+6. The owner receives matches only for the owner's own stock and topic subscriptions. The owner’s `.txt` report lists only that scan’s eligible articles and the owner’s own matches. Other approved users receive only their own matches. The report has no “top stories” section.
 
 Topic relevance is limited to the selected RSS feed and its titles/excerpts; this does not search the whole web or fetch full articles.
 
